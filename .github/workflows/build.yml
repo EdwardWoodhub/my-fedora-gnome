@@ -77,7 +77,7 @@ jobs:
             --security-opt label=disable \
             -v ./output:/output \
             -v /var/lib/containers/storage:/var/lib/containers/storage \
-            quay.io/centos-bootc/bootc-image-builder:latest \
+            ghcr.io/osbuild/bootc-image-builder:latest \
             --type anaconda-iso \
             --rootfs ext4 \
             ghcr.io/${{ env.IMAGE_NAME }}:latest
@@ -116,7 +116,7 @@ jobs:
             --security-opt label=disable \
             -v ./output:/output \
             -v /var/lib/containers/storage:/var/lib/containers/storage \
-            quay.io/centos-bootc/bootc-image-builder:latest \
+            ghcr.io/osbuild/bootc-image-builder:latest \
             --type qcow2 \
             --rootfs ext4 \
             ghcr.io/${{ env.IMAGE_NAME }}:latest
