@@ -10,6 +10,7 @@ RUN dnf install -y --refresh --allowerasing \
     7zip \
     btop \
     fastfetch \
+    firefox \
     flameshot \
     fuse \
     gedit \
@@ -32,24 +33,41 @@ RUN dnf install -y --refresh --allowerasing \
     wget && \
     dnf clean all
 
+# 安装原版 Google Chrome（RPM）并处理 /opt -> var/opt 软链接
+RUN set -ex && \
+    printf '%s\n' \
+      '[google-chrome]' \
+      'name=google-chrome' \
+      'baseurl=https://dl.google.com/linux/chrome/rpm/stable/x86_64' \
+      'enabled=1' \
+      'gpgcheck=1' \
+      'gpgkey=https://dl.google.com/linux/linux_signing_key.pub' \
+      > /etc/yum.repos.d/google-chrome.repo && \
+    mkdir -p /var/opt && \
+    dnf install -y google-chrome-stable && \
+    mkdir -p /usr/lib/google && \
+    mv /var/opt/google/* /usr/lib/google/ && \
+    rm -rf /var/opt/google && \
+    printf '%s\n' \
+      'L /var/opt/google - - - - /usr/lib/google' \
+      > /usr/lib/tmpfiles.d/google-chrome.conf && \
+    rm -f /etc/yum.repos.d/google-chrome.repo && \
+    dnf clean all
+
 # 3. 启用系统服务（对应 systemd 模块）
 RUN systemctl enable sshd.service v2raya.service vmtoolsd.service
 
 # 4. 配置系统预装 Flatpak
 RUN mkdir -p /etc/flatpak/install.d \
     && printf "%s\n" \
-       "com.google.Chrome" \
        "com.visualstudio.code" \
        "com.dropbox.Client" \
        "com.mattjakeman.ExtensionManager" \
-       "org.mozilla.firefox" \
        "com.github.tchx84.Flatseal" \
        "io.missioncenter.MissionCenter" \
        "com.jianguoyun.Nutstore" \
        "io.github.peazip.PeaZip" \
        "net.nokyan.Resources" \
-       "org.telegram.desktop" \
        "io.github.flattool.Warehouse" \
        "com.xnview.XnViewMP" \
        > /etc/flatpak/install.d/custom-flatpaks.txt
-
