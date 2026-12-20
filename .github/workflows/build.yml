@@ -25,6 +25,7 @@ jobs:
   build-and-deliver:
     name: Build, Deliver ISO & QCOW2, and Push Images
     runs-on: ubuntu-24.04
+    timeout-minutes: 120  # Job级别的时间限制
     permissions:
       contents: write
       packages: write
